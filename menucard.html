@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Aquarius Resort - Restaurant Billing</title>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --saffron:#FF6B00;--saffron-light:#FF8C38;--saffron-pale:#FFF3E8;
+  --green:#1A6B3A;--green-light:#E8F5EE;
+  --dark:#1C1208;--card:#FFFDF9;--border:#F0DEC8;
+  --text:#3D2B1A;--muted:#9B7B5E;
+  --white:#FFFFFF;--shadow:rgba(255,107,0,0.12);
+}
+body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#FFF8F0 0%,#FFF3E8 50%,#FFF8F0 100%);min-height:100vh;color:var(--text)}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1C1208,#3D2010);padding:1.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,0,0.25) 0%,transparent 70%)}
+.header-badge{display:inline-block;font-size:0.65rem;letter-spacing:4px;text-transform:uppercase;color:var(--saffron);border:1px solid rgba(255,107,0,0.4);padding:4px 14px;border-radius:20px;margin-bottom:0.6rem}
+.header h1{font-family:'Yatra One',cursive;font-size:clamp(1.8rem,5vw,2.8rem);color:#FFF8F0;letter-spacing:2px;position:relative}
+.header h1 span{color:var(--saffron)}
+.header p{color:#C4A882;font-size:0.8rem;letter-spacing:2px;margin-top:0.3rem;font-weight:300}
+.header-deco{display:flex;justify-content:center;gap:6px;margin-top:0.8rem;opacity:0.5}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--saffron)}
+.dot.big{width:8px;height:8px}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:1fr 380px;gap:0;min-height:calc(100vh - 130px)}
+
+/* MENU SIDE */
+.menu-side{padding:1.5rem;overflow-y:auto}
+.menu-search{position:relative;margin-bottom:1.2rem}
+.menu-search input{width:100%;padding:0.7rem 1rem 0.7rem 2.5rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Poppins',sans-serif;font-size:0.85rem;background:white;color:var(--text);outline:none;transition:border-color 0.3s}
+.menu-search input:focus{border-color:var(--saffron)}
+.menu-search .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem}
+.cat-tabs{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.cat-btn{padding:0.4rem 1rem;border-radius:20px;border:1.5px solid var(--border);background:white;font-family:'Poppins',sans-serif;font-size:0.75rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.cat-btn.active,.cat-btn:hover{background:var(--saffron);border-color:var(--saffron);color:white}
+.menu-section-title{font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:1rem 0 0.6rem;font-weight:600}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.menu-item{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:0.9rem;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden}
+.menu-item:hover{border-color:var(--saffron);box-shadow:0 4px 20px var(--shadow);transform:translateY(-2px)}
+.menu-item.added{border-color:var(--green);background:var(--green-light)}
+.veg-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid;display:inline-block;margin-bottom:0.4rem}
+.veg-dot.veg{border-color:#1A6B3A;background:#1A6B3A}
+.veg-dot.non{border-color:#8B1A1A;background:#8B1A1A}
+.item-name{font-size:0.85rem;font-weight:600;color:var(--dark);line-height:1.3;margin-bottom:0.2rem}
+.item-desc{font-size:0.7rem;color:var(--muted);line-height:1.5;margin-bottom:0.5rem}
+.item-footer{display:flex;justify-content:space-between;align-items:center}
+.item-price{font-size:0.9rem;font-weight:600;color:var(--saffron)}
+.add-btn{background:var(--saffron);color:white;border:none;width:26px;height:26px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-weight:300}
+.add-btn:hover{background:var(--saffron-light);transform:scale(1.1)}
+.qty-ctrl{display:flex;align-items:center;gap:4px}
+.qty-btn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--saffron);background:white;color:var(--saffron);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;line-height:1}
+.qty-btn:hover{background:var(--saffron);color:white}
+.qty-num{font-size:0.85rem;font-weight:600;color:var(--dark);min-width:18px;text-align:center}
+
+/* TABLE TABS */
+.table-tabs{display:flex;gap:0.4rem;padding:0.8rem 1.5rem;background:#FFF8F0;border-bottom:1.5px solid var(--border);overflow-x:auto}
+.table-tabs::-webkit-scrollbar{display:none}
+.table-btn{padding:0.4rem 0.8rem;border-radius:8px;border:1.5px solid var(--border);background:white;font-family:'Poppins',sans-serif;font-size:0.75rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.table-btn.active{background:var(--saffron);border-color:var(--saffron);color:white}
+
+/* BILL SIDE */
+.bill-side{background:white;border-left:1.5px solid var(--border);display:flex;flex-direction:column}
+.bill-header{padding:1.2rem 1.5rem;border-bottom:1.5px solid var(--border);background:linear-gradient(135deg,#FFF8F0,#FFF3E8)}
+.bill-header h2{font-family:'Yatra One',cursive;font-size:1.3rem;color:var(--dark);display:flex;align-items:center;gap:8px}
+.bill-badge{background:var(--saffron);color:white;font-size:0.7rem;font-family:'Poppins',sans-serif;padding:2px 8px;border-radius:10px;font-weight:600}
+.bill-items{flex:1;overflow-y:auto;padding:1rem 1.5rem}
+.empty-bill{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-bill .empty-icon{font-size:3rem;margin-bottom:1rem;opacity:0.4}
+.empty-bill p{font-size:0.85rem;line-height:1.6}
+.bill-row{display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0;border-bottom:1px dashed var(--border)}
+.bill-row:last-child{border-bottom:none}
+.bill-item-info{flex:1}
+.bill-item-name{font-size:0.85rem;font-weight:500;color:var(--dark)}
+.bill-item-meta{font-size:0.72rem;color:var(--muted);margin-top:1px}
+.bill-item-total{font-size:0.9rem;font-weight:600;color:var(--saffron);margin-left:1rem;white-space:nowrap}
+.bill-remove{background:none;border:none;color:#CCC;cursor:pointer;font-size:1rem;margin-left:6px;transition:color 0.2s;padding:2px}
+.bill-remove:hover{color:#E24B4A}
+
+/* BILL SUMMARY */
+.bill-summary{padding:1.2rem 1.5rem;border-top:1.5px solid var(--border);background:#FFFDF9}
+.summary-row{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.5rem;color:var(--text)}
+.summary-row.muted{color:var(--muted)}
+.summary-divider{border:none;border-top:1.5px dashed var(--border);margin:0.7rem 0}
+.summary-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;color:var(--dark);margin-top:0.3rem}
+.summary-total span:last-child{color:var(--saffron);font-size:1.1rem}
+.bill-actions{display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem}
+.btn-generate{background:linear-gradient(135deg,var(--saffron),var(--saffron-light));color:white;border:none;padding:0.85rem;border-radius:10px;font-family:'Poppins',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;letter-spacing:0.5px;transition:all 0.3s;box-shadow:0 4px 15px rgba(255,107,0,0.3)}
+.btn-generate:hover{box-shadow:0 6px 20px rgba(255,107,0,0.45);transform:translateY(-1px)}
+.btn-clear{background:none;border:1.5px solid var(--border);color:var(--muted);padding:0.65rem;border-radius:10px;font-family:'Poppins',sans-serif;font-size:0.82rem;cursor:pointer;transition:all 0.2s}
+.btn-clear:hover{border-color:#E24B4A;color:#E24B4A}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:white;border-radius:16px;width:90%;max-width:420px;overflow:hidden;animation:popIn 0.3s ease}
+@keyframes popIn{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{background:linear-gradient(135deg,#1C1208,#3D2010);padding:1.5rem;text-align:center;position:relative}
+.modal-logo{font-family:'Yatra One',cursive;font-size:1.4rem;color:#FFF8F0}
+.modal-logo span{color:var(--saffron)}
+.modal-sub{color:#C4A882;font-size:0.7rem;letter-spacing:2px;margin-top:2px}
+.modal-receipt{padding:1.2rem 1.5rem}
+.receipt-info{display:flex;justify-content:space-between;margin-bottom:1rem;font-size:0.75rem;color:var(--muted)}
+.receipt-divider{border:none;border-top:1px dashed var(--border);margin:0.8rem 0}
+.receipt-heading{font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:0.6rem}
+.receipt-item{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.45rem;color:var(--text)}
+.receipt-item span:first-child{flex:1;padding-right:1rem}
+.receipt-item .qty-label{color:var(--muted);font-size:0.75rem}
+.receipt-subtotals .row{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;color:var(--text)}
+.receipt-subtotals .row.muted{color:var(--muted)}
+.receipt-grand{display:flex;justify-content:space-between;font-weight:700;font-size:1rem;margin-top:0.5rem;color:var(--dark)}
+.receipt-grand span:last-child{color:var(--saffron)}
+.receipt-thanks{text-align:center;margin-top:1rem;font-size:0.75rem;color:var(--muted);border-top:1px dashed var(--border);padding-top:0.8rem}
+.receipt-thanks strong{color:var(--saffron)}
+.modal-footer{padding:1rem 1.5rem;display:flex;gap:0.6rem;border-top:1px solid var(--border)}
+.btn-print{flex:1;background:var(--saffron);color:white;border:none;padding:0.75rem;border-radius:8px;font-family:'Poppins',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer}
+.btn-close-modal{flex:1;background:none;border:1.5px solid var(--border);color:var(--muted);padding:0.75rem;border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.2s}
+.btn-close-modal:hover{border-color:var(--saffron);color:var(--saffron)}
+
+/* PRINT STYLES */
+@media print {
+  .menu-side, .bill-side, .header, .modal-footer { display: none !important; }
+  .modal-overlay { position: static !important; background: none !important; display: block !important; }
+  .modal { box-shadow: none; width: 100%; max-width: 100%; border-radius: 0; }
+}
+
+@media(max-width:700px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .bill-side{border-left:none;border-top:2px solid var(--border)}
+  .menu-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Est. 2005 · Pune</div>
+  <h1>🍛 Aquarius <span>Resort</span></h1>
+  <p>Authentic Indian Flavours · Order & Bill Generator</p>
+  <div class="header-deco">
+    <div class="dot"></div><div class="dot big"></div><div class="dot"></div>
+    <div class="dot big"></div><div class="dot"></div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ===== MENU SIDE ===== -->
+  <div class="menu-side">
+    <div class="menu-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search dishes..." oninput="filterMenu()"/>
+    </div>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div id="menuContainer"></div>
+  </div>
+
+  <!-- ===== BILL SIDE ===== -->
+  <div class="bill-side">
+    <div class="table-tabs" id="tableTabs"></div>
+    <div class="bill-header">
+      <h2>🧾 Table <span id="currentTableLabel">1</span> Order <span class="bill-badge" id="itemCount">0 items</span></h2>
+    </div>
+    <div class="bill-items" id="billItems">
+      <div class="empty-bill">
+        <div class="empty-icon">🍽️</div>
+        <p>Your plate is empty!<br/>Add dishes from the menu to get started.</p>
+      </div>
+    </div>
+    <div class="bill-summary" id="billSummary" style="display:none">
+      <div class="summary-row muted"><span>Subtotal</span><span id="subtotalAmt"></span></div>
+      <div class="summary-row muted"><span>GST (5%)</span><span id="gstAmt"></span></div>
+      <div class="summary-row muted"><span>Service Charge (2%)</span><span id="serviceAmt"></span></div>
+      <hr class="summary-divider"/>
+      <div class="summary-total"><span>Total</span><span id="totalAmt"></span></div>
+      <div class="bill-actions">
+        <button class="btn-generate" onclick="generateBill()">🖨️ Generate Bill</button>
+        <button class="btn-clear" onclick="clearOrder()">✕ Clear Order</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== BILL MODAL ===== -->
+<div class="modal-overlay" id="billModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-logo">🍛 Aquarius <span>Resort</span></div>
+      <div class="modal-sub">Tax Invoice</div>
+    </div>
+    <div class="modal-receipt" id="modalContent"></div>
+    <div class="modal-footer">
+      <button class="btn-print" onclick="shareWhatsApp()" style="background:#25D366">💬 WhatsApp</button>
+      <button class="btn-print" onclick="shareNative()" style="background:#007AFF">📤 Share</button>
+      <button class="btn-close-modal" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  MENU DATA
+// ============================================================
+const menu = {
+  "Starters": [
+    {name:"Paneer Tikka",       price:280, desc:"Grilled cottage cheese with spices",          veg:true},
+    {name:"Chicken Tikka",      price:320, desc:"Tender chicken marinated in yogurt",           veg:false},
+    {name:"Veg Samosa (2 pcs)", price:80,  desc:"Crispy pastry with spiced potato filling",    veg:true},
+    {name:"Seekh Kebab",        price:340, desc:"Minced mutton with herbs on skewer",           veg:false},
+    {name:"Onion Bhaji",        price:120, desc:"Crispy fried onion fritters",                  veg:true},
+    {name:"Fish Amritsari",     price:360, desc:"Battered fish with ajwain spices",             veg:false},
+  ],
+  "Main Course": [
+    {name:"Paneer Tikka Masala",price:320, desc:"Rich tomato gravy with grilled paneer",        veg:true},
+    {name:"Dal Makhani",        price:240, desc:"Black lentils slow cooked overnight",           veg:true},
+    {name:"Butter Chicken",     price:380, desc:"Creamy tomato sauce with tender chicken",      veg:false},
+    {name:"Mutton Rogan Josh",  price:440, desc:"Slow cooked mutton in Kashmiri spices",        veg:false},
+    {name:"Palak Paneer",       price:280, desc:"Cottage cheese in spinach gravy",              veg:true},
+    {name:"Chicken Kadai",      price:360, desc:"Stir-fried chicken with bell peppers",         veg:false},
+  ],
+  "Breads": [
+    {name:"Roti (1 pc)",        price:30,  desc:"Whole wheat flatbread from tandoor",           veg:true},
+    {name:"Butter Naan",        price:60,  desc:"Leavened bread with butter",                   veg:true},
+    {name:"Garlic Naan",        price:70,  desc:"Naan topped with garlic and herbs",             veg:true},
+    {name:"Laccha Paratha",     price:80,  desc:"Layered whole wheat flatbread",                veg:true},
+    {name:"Puri (2 pcs)",       price:60,  desc:"Deep fried puffed bread",                      veg:true},
+    {name:"Kulcha",             price:75,  desc:"Stuffed leavened bread from tandoor",          veg:true},
+  ],
+  "Rice & Biryani": [
+    {name:"Veg Biryani",        price:260, desc:"Fragrant basmati with vegetables & saffron",  veg:true},
+    {name:"Chicken Biryani",    price:360, desc:"Hyderabadi style layered biryani",             veg:false},
+    {name:"Mutton Biryani",     price:440, desc:"Slow dum cooked with whole spices",            veg:false},
+    {name:"Steamed Rice",       price:120, desc:"Plain basmati rice",                           veg:true},
+  ],
+  "Drinks": [
+    {name:"Mango Lassi",        price:120, desc:"Chilled yogurt drink with alphonso mango",    veg:true},
+    {name:"Sweet Lassi",        price:90,  desc:"Chilled yogurt drink with sugar",              veg:true},
+    {name:"Masala Chai",        price:60,  desc:"Spiced Indian tea with ginger",                veg:true},
+    {name:"Fresh Lime Soda",    price:80,  desc:"Refreshing lime with soda",                   veg:true},
+  ],
+  "Desserts": [
+    {name:"Gulab Jamun (2 pcs)",price:100, desc:"Soft dumplings in rose sugar syrup",          veg:true},
+    {name:"Rasgulla (2 pcs)",   price:100, desc:"Spongy cottage cheese balls in syrup",        veg:true},
+    {name:"Kulfi",              price:130, desc:"Traditional Indian ice cream",                 veg:true},
+    {name:"Kheer",              price:120, desc:"Creamy rice pudding with cardamom",            veg:true},
+  ]
+};
+
+// ============================================================
+//  STATE
+// ============================================================
+let tables = {};
+for(let i=1; i<=10; i++) tables[i] = {};
+let activeTable = 1;
+let activeCategory = "All";
+
+function changeTable(t) {
+  activeTable = t;
+  document.querySelectorAll(".table-btn").forEach((b, idx) => {
+    b.className = "table-btn" + ((idx + 1) === t ? " active" : "");
+  });
+  document.getElementById("currentTableLabel").textContent = t;
+  updateBill();
+  renderMenu();
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+function initMenu() {
+  const tTabs = document.getElementById("tableTabs");
+  for(let i=1; i<=10; i++) {
+    const btn = document.createElement("button");
+    btn.className = "table-btn" + (i === activeTable ? " active" : "");
+    btn.textContent = "T-" + i;
+    btn.onclick = () => changeTable(i);
+    tTabs.appendChild(btn);
+  }
+
+  const tabs = document.getElementById("catTabs");
+  ["All", ...Object.keys(menu)].forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "cat-btn" + (cat === "All" ? " active" : "");
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMenu();
+    };
+    tabs.appendChild(btn);
+  });
+  renderMenu();
+}
+
+// ============================================================
+//  RENDER MENU
+// ============================================================
+function renderMenu() {
+  const container = document.getElementById("menuContainer");
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  container.innerHTML = "";
+  const cats = activeCategory === "All" ? Object.keys(menu) : [activeCategory];
+
+  cats.forEach(cat => {
+    const items = menu[cat].filter(i =>
+      i.name.toLowerCase().includes(search) || i.desc.toLowerCase().includes(search)
+    );
+    if (!items.length) return;
+
+    // Category label
+    const label = document.createElement("div");
+    label.className = "menu-section-title";
+    label.textContent = cat;
+    container.appendChild(label);
+
+    // Grid of cards
+    const grid = document.createElement("div");
+    grid.className = "menu-grid";
+
+    items.forEach(item => {
+      const key = item.name;
+      const qty = tables[activeTable][key] ? tables[activeTable][key].qty : 0;
+      const card = document.createElement("div");
+      card.className = "menu-item" + (qty > 0 ? " added" : "");
+      card.innerHTML = `
+        <span class="veg-dot ${item.veg ? 'veg' : 'non'}"></span>
+        <div class="item-name">${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        <div class="item-footer">
+          <span class="item-price">&#8377;${item.price}</span>
+          ${qty === 0
+            ? `<button class="add-btn" onclick="addItem('${key}',${item.price})">+</button>`
+            : `<div class="qty-ctrl">
+                <button class="qty-btn" onclick="changeQty('${key}',-1)">&#8722;</button>
+                <span class="qty-num">${qty}</span>
+                <button class="qty-btn" onclick="changeQty('${key}',1)">+</button>
+               </div>`
+          }
+        </div>`;
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  });
+}
+
+function filterMenu() { renderMenu(); }
+
+// ============================================================
+//  CART OPERATIONS
+// ============================================================
+function addItem(name, price) {
+  tables[activeTable][name] = { qty: 1, price };
+  updateBill();
+  renderMenu();
+}
+
+function changeQty(name, delta) {
+  if (!tables[activeTable][name]) return;
+  tables[activeTable][name].qty += delta;
+  if (tables[activeTable][name].qty <= 0) delete tables[activeTable][name];
+  updateBill();
+  renderMenu();
+}
+
+function clearOrder() {
+  tables[activeTable] = {};
+  updateBill();
+  renderMenu();
+}
+
+// ============================================================
+//  UPDATE LIVE BILL PANEL
+// ============================================================
+function updateBill() {
+  const keys = Object.keys(tables[activeTable]);
+  const count = keys.reduce((s, k) => s + tables[activeTable][k].qty, 0);
+  document.getElementById("itemCount").textContent = count + " item" + (count !== 1 ? "s" : "");
+
+  const billItems = document.getElementById("billItems");
+  const billSummary = document.getElementById("billSummary");
+
+  if (!keys.length) {
+    billItems.innerHTML = `
+      <div class="empty-bill">
+        <div class="empty-icon">🍽️</div>
+        <p>Your plate is empty!<br/>Add dishes from the menu to get started.</p>
+      </div>`;
+    billSummary.style.display = "none";
+    return;
+  }
+
+  billSummary.style.display = "block";
+  let subtotal = 0;
+  billItems.innerHTML = "";
+
+  keys.forEach(name => {
+    const { qty, price } = tables[activeTable][name];
+    const total = qty * price;
+    subtotal += total;
+    const row = document.createElement("div");
+    row.className = "bill-row";
+    row.innerHTML = `
+      <div class="bill-item-info">
+        <div class="bill-item-name">${name}</div>
+        <div class="bill-item-meta">&#8377;${price} &times; ${qty}</div>
+      </div>
+      <div class="bill-item-total">&#8377;${total}</div>
+      <button class="bill-remove" onclick="changeQty('${name}',-${qty})">&#10005;</button>`;
+    billItems.appendChild(row);
+  });
+
+  const gst     = Math.round(subtotal * 0.05);
+  const service = Math.round(subtotal * 0.02);
+  const grand   = subtotal + gst + service;
+
+  document.getElementById("subtotalAmt").textContent = "&#8377;" + subtotal;
+  document.getElementById("gstAmt").textContent      = "&#8377;" + gst;
+  document.getElementById("serviceAmt").textContent  = "&#8377;" + service;
+  document.getElementById("totalAmt").textContent    = "&#8377;" + grand;
+
+  // Use innerHTML to render rupee symbol correctly
+  document.getElementById("subtotalAmt").innerHTML = "&#8377;" + subtotal;
+  document.getElementById("gstAmt").innerHTML      = "&#8377;" + gst;
+  document.getElementById("serviceAmt").innerHTML  = "&#8377;" + service;
+  document.getElementById("totalAmt").innerHTML    = "&#8377;" + grand;
+}
+
+// ============================================================
+//  GENERATE BILL MODAL
+// ============================================================
+function generateBill() {
+  const keys = Object.keys(tables[activeTable]);
+  if (!keys.length) return;
+
+  const now     = new Date();
+  const dateStr = now.toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
+  const timeStr = now.toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit" });
+  const billNo  = "SG" + Math.floor(Math.random() * 9000 + 1000);
+
+  let subtotal  = 0;
+  let itemsHTML = "";
+
+  keys.forEach(name => {
+    const { qty, price } = tables[activeTable][name];
+    const total = qty * price;
+    subtotal += total;
+    itemsHTML += `
+      <div class="receipt-item">
+        <span>${name} <span class="qty-label">&times;${qty}</span></span>
+        <span>&#8377;${total}</span>
+      </div>`;
+  });
+
+  const gst     = Math.round(subtotal * 0.05);
+  const service = Math.round(subtotal * 0.02);
+  const grand   = subtotal + gst + service;
+  const totalItems = Object.values(tables[activeTable]).reduce((s, i) => s + i.qty, 0);
+
+  document.getElementById("modalContent").innerHTML = `
+    <div class="receipt-info">
+      <span>Bill No: <strong>${billNo}</strong></span>
+      <span>${dateStr}, ${timeStr}</span>
+    </div>
+    <div class="receipt-info" style="margin-top:-0.5rem">
+      <span>Table: <strong>T-${activeTable}</strong></span>
+      <span>Items: ${totalItems}</span>
+    </div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-heading">Order Details</div>
+    ${itemsHTML}
+    <hr class="receipt-divider"/>
+    <div class="receipt-subtotals">
+      <div class="row muted"><span>Subtotal</span><span>&#8377;${subtotal}</span></div>
+      <div class="row muted"><span>GST @ 5%</span><span>&#8377;${gst}</span></div>
+      <div class="row muted"><span>Service Charge @ 2%</span><span>&#8377;${service}</span></div>
+    </div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-grand">
+      <span>Grand Total</span>
+      <span>&#8377;${grand}</span>
+    </div>
+    <div class="receipt-thanks">
+      <strong>🙏 Thank you for dining with us!</strong><br/>
+      Aquarius Resort &middot; 12, Khadkwasla dam, Pune &middot; +91 98765 43210<br/>
+      <span style="font-size:0.68rem">GSTIN: 27ABCDE1234F1Z5</span>
+    </div>`;
+
+  document.getElementById("billModal").classList.add("show");
+}
+
+// ============================================================
+//  SHARING CONTROLS
+// ============================================================
+function getBillText() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
+  let text = `*Aquarius Resort*\nTable: T-${activeTable}\nDate: ${dateStr}\n\n*Order Details:*\n`;
+  let subtotal = 0;
+  
+  const currentCart = tables[activeTable];
+  Object.keys(currentCart).forEach(name => {
+    const { qty, price } = currentCart[name];
+    const total = qty * price;
+    subtotal += total;
+    text += `${name} x${qty} = ₹${total}\n`;
+  });
+  
+  const gst = Math.round(subtotal * 0.05);
+  const service = Math.round(subtotal * 0.02);
+  const grand = subtotal + gst + service;
+  
+  text += `\nSubtotal: ₹${subtotal}\nGST (5%): ₹${gst}\nService (2%): ₹${service}\n*Grand Total: ₹${grand}*\n\nThank you for dining with us!`;
+  return text;
+}
+
+function shareWhatsApp() {
+  const text = getBillText();
+  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+
+function shareNative() {
+  const text = getBillText();
+  if (navigator.share) {
+    navigator.share({
+      title: 'Aquarius Resort Bill',
+      text: text
+    }).catch(console.error);
+  } else {
+    alert("Sharing is not supported on this browser. Use the WhatsApp button instead.");
+  }
+}
+
+// ============================================================
+//  MODAL CONTROLS
+// ============================================================
+function closeModal() {
+  document.getElementById("billModal").classList.remove("show");
+}
+
+// Close modal when clicking outside
+document.getElementById("billModal").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ============================================================
+//  START
+// ============================================================
+initMenu();
+</script>
+</body>
+</html>
