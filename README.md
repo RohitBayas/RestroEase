@@ -1,8 +1,8 @@
-# 🍽️ DineFlow POS
+# 🍽️ RestroEase POS
 
 > Smart Restaurant Billing & Table Management System
 
-DineFlow POS is a modern restaurant billing and order management web application designed for restaurants, cafés, resorts, and food businesses.  
+RestroEase  POS is a modern restaurant billing and order management web application designed for restaurants, cafés, resorts, and food businesses.  
 It provides a smooth digital ordering experience with live table management, real-time billing, GST calculations, and invoice generation.
 
 ---
